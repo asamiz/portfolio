@@ -1,0 +1,3 @@
+# Hybris invite links: every room code is served by one page that reads the
+# code from the address (src/pages/hybris/invite). 200 = rewrite, not redirect.
+/hybris/join/*  /hybris/invite/  200

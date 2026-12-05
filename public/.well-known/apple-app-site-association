@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["A25Y5XJ53J.me.ahmedsami.hybris"],
+        "components": [
+          { "/": "/hybris/join/*", "comment": "Hybris room invites open the app" }
+        ]
+      }
+    ]
+  }
+}

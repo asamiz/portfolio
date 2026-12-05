@@ -1,0 +1,262 @@
+---
+// The page behind a Hybris invite link, https://ahmedsami.me/hybris/join/CODE.
+// On an iPhone with Hybris, tapping the link opens the app straight into the
+// room (a universal link, see public/.well-known/apple-app-site-association),
+// so this page only shows when the app isn't there or the link was opened in a
+// browser. Cloudflare rewrites every /hybris/join/* address to this one page
+// (public/_redirects); the script reads the code from the address.
+const title = 'Join my climb in Hybris';
+const description = 'Tap to join the room. The word closest to the secret climbs highest.';
+const image = new URL('/hybris/og.jpg', Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#140f2c" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Hybris" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="preload" href="/hybris/fonts/LilitaOne-Regular.ttf" as="font" type="font/ttf" crossorigin />
+    <style>
+      @font-face {
+        font-family: 'Lilita One';
+        src: url('/hybris/fonts/LilitaOne-Regular.ttf') format('truetype');
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Nunito';
+        font-weight: 800;
+        src: url('/hybris/fonts/Nunito-ExtraBold.ttf') format('truetype');
+        font-display: swap;
+      }
+
+      :root {
+        --night: #140f2c;
+        --lilac: #d9d3ef;
+        --mist: #b8b0d6;
+        --gold: #ffc23d;
+        --gold-lip: #c4870f;
+        --gold-text: #2a1a05;
+        --tile-text: #1b1530;
+        --shadow-blue: #2a1f5c;
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--night);
+        color: #fff;
+        font-family: 'Nunito', ui-rounded, system-ui, sans-serif;
+        font-weight: 800;
+        -webkit-font-smoothing: antialiased;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        min-height: 100svh;
+        display: flex;
+        justify-content: center;
+        background:
+          linear-gradient(to bottom, rgb(20 15 44 / 0.2) 0%, rgb(20 15 44 / 0.35) 45%, rgb(20 15 44 / 0.92) 78%, var(--night) 100%),
+          url('/hybris/scene.jpg') center top / cover no-repeat var(--night);
+      }
+
+      main {
+        width: 100%;
+        max-width: 420px;
+        min-height: 100svh;
+        display: flex;
+        flex-direction: column;
+        padding: max(56px, env(safe-area-inset-top)) 20px max(32px, env(safe-area-inset-bottom));
+      }
+
+      .brand {
+        text-align: center;
+        animation: rise 0.5s var(--ease) both;
+      }
+
+      h1 {
+        margin: 0;
+        font-family: 'Lilita One', system-ui, sans-serif;
+        font-weight: 400;
+        font-size: 64px;
+        line-height: 1;
+        letter-spacing: 0.5px;
+        text-shadow: 0 5px 0 var(--shadow-blue);
+      }
+
+      .tagline {
+        margin: 12px 0 0;
+        font-size: 18px;
+        color: #ffe2a1;
+      }
+
+      .card {
+        margin-top: auto;
+        animation: rise 0.5s 0.1s var(--ease) both;
+      }
+
+      .label {
+        margin: 0 0 12px;
+        font-size: 16px;
+        color: var(--lilac);
+        text-align: center;
+      }
+
+      .code {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin: 0;
+      }
+
+      .tile {
+        width: 56px;
+        height: 68px;
+        display: grid;
+        place-items: center;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: inset 0 -4px 0 #d9d2ea;
+        color: var(--tile-text);
+        font-family: 'Lilita One', system-ui, sans-serif;
+        font-size: 34px;
+        animation: pop 0.45s var(--ease) both;
+      }
+      .tile:nth-child(2) { animation-delay: 0.06s; }
+      .tile:nth-child(3) { animation-delay: 0.12s; }
+      .tile:nth-child(4) { animation-delay: 0.18s; }
+      .tile:nth-child(5) { animation-delay: 0.24s; }
+
+      .open {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 64px;
+        margin-top: 28px;
+        border-radius: 18px;
+        background: var(--gold);
+        box-shadow: 0 6px 0 var(--gold-lip), 0 14px 22px rgb(0 0 0 / 0.35);
+        color: var(--gold-text);
+        font-family: 'Lilita One', system-ui, sans-serif;
+        font-size: 26px;
+        letter-spacing: 0.5px;
+        text-decoration: none;
+        transition: transform 0.12s var(--ease), box-shadow 0.12s var(--ease);
+      }
+      .open:active {
+        transform: translateY(4px);
+        box-shadow: 0 2px 0 var(--gold-lip), 0 8px 14px rgb(0 0 0 / 0.35);
+      }
+
+      .copy {
+        display: block;
+        width: 100%;
+        height: 44px;
+        margin-top: 8px;
+        border: 0;
+        background: none;
+        color: var(--lilac);
+        font: inherit;
+        font-size: 16px;
+        cursor: pointer;
+      }
+
+      .note {
+        margin: 20px 0 0;
+        font-size: 14px;
+        line-height: 1.45;
+        color: var(--mist);
+        text-align: center;
+      }
+
+      .broken .card .code,
+      .broken .card .open,
+      .broken .card .copy { display: none; }
+
+      :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+      @keyframes rise {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: none; }
+      }
+      @keyframes pop {
+        from { opacity: 0; transform: scale(0.6); }
+        to { opacity: 1; transform: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation: none !important; transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="page">
+      <div class="brand">
+        <h1>Hybris</h1>
+        <p class="tagline">Climb Olympus to the secret word</p>
+      </div>
+
+      <section class="card" aria-labelledby="label">
+        <p class="label" id="label">You're invited to a climb</p>
+        <p class="code" id="code" aria-live="polite">
+          <span class="tile"></span><span class="tile"></span><span class="tile"></span><span class="tile"></span><span class="tile"></span>
+        </p>
+        <a class="open" id="open" href="hybris://join/">Open in Hybris</a>
+        <button class="copy" id="copy" type="button">Copy code</button>
+        <p class="note" id="note">
+          Hybris is in beta on iPhone. No app yet? Ask the friend who sent this for an invite.
+        </p>
+      </section>
+    </main>
+
+    <script is:inline>
+      (function () {
+        var allowed = /[^ABCDEFGHJKLMNPQRSTUVWXYZ23456789]/g;
+        var parts = location.pathname.split('/').filter(Boolean);
+        var at = parts.indexOf('join');
+        var raw = (at >= 0 && parts[at + 1]) || new URLSearchParams(location.search).get('code') || '';
+        var code = raw.toUpperCase().replace(allowed, '').slice(0, 5);
+
+        if (code.length !== 5) {
+          document.getElementById('page').classList.add('broken');
+          document.getElementById('label').textContent = 'This invite link is missing its room code';
+          document.getElementById('note').textContent = 'Ask your friend to share the link again, or type their code in Hybris.';
+          return;
+        }
+
+        var tiles = document.querySelectorAll('.tile');
+        for (var i = 0; i < 5; i++) tiles[i].textContent = code[i];
+        document.getElementById('code').setAttribute('aria-label', 'Room code ' + code.split('').join(' '));
+        document.getElementById('open').href = 'hybris://join/' + code;
+        document.title = 'Join room ' + code + ' in Hybris';
+
+        var copy = document.getElementById('copy');
+        copy.addEventListener('click', function () {
+          var done = function () {
+            copy.textContent = 'Copied';
+            setTimeout(function () { copy.textContent = 'Copy code'; }, 1600);
+          };
+          if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, function () {});
+        });
+      })();
+    </script>
+  </body>
+</html>

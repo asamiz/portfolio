@@ -20,10 +20,3 @@ export const introLinks = [
   { label: 'GitHub', href: github },
   { label: 'Download CV', href: '/cv.pdf' },
 ];
-
-// Links in the footer of every page.
-export const footerLinks = [
-  { label: 'Email', href: email },
-  { label: 'LinkedIn', href: linkedin },
-  { label: 'GitHub', href: github },
-];

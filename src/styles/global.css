@@ -1,19 +1,28 @@
+/* The look of Trust me bro (trustissues.fun): ink on grid paper, Shantell Sans. */
 :root {
-  --bg: #faf9f6;
-  --text: #222222;
-  --muted: #6b6b6b;
-  --surface: color-mix(in srgb, var(--bg) 94%, var(--text));
-  --border: color-mix(in srgb, var(--bg) 86%, var(--text));
-  --font-serif: 'Source Serif 4', Georgia, serif;
+  --bg: #ffffff;
+  --grid: #ecebe7;
+  --text: #1f1e1c;
+  --hover: #4a4945;
+  --muted: #6b6a66;
+  --quote: #4a4945;
+  --line: #1f1e1c;
+  --surface: #f1f1ef;
+  --font: 'Shantell Sans Variable', system-ui, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, monospace;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #16181d;
-    --text: #e4e4e4;
-    --muted: #9a9a9a;
+    --bg: #1f1e1c;
+    --grid: #2b2a27;
+    --text: #ecebe7;
+    --hover: #c9c8c4;
+    --muted: #a3a29d;
+    --quote: #c9c8c4;
+    --line: #ecebe7;
+    --surface: #2b2a27;
     color-scheme: dark;
   }
 }
@@ -22,12 +31,26 @@
 
 body {
   margin: 0;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 26px 26px;
+  background-position: -1px -1px;
   color: var(--text);
-  font-family: var(--font-serif);
+  font-family: var(--font);
   font-size: 18px;
-  line-height: 1.7;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
 }
+
+a {
+  color: var(--text);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+a:hover { color: var(--hover); }
 
 a:focus-visible {
   outline: 2px solid var(--text);
@@ -35,7 +58,7 @@ a:focus-visible {
   border-radius: 2px;
 }
 
-/* Page frame: centered 680px column, footer pinned to the bottom. */
+/* Page frame: centered 680px column. */
 .page {
   min-height: 100vh;
   display: flex;
@@ -61,9 +84,9 @@ a:focus-visible {
   font-size: 16px;
 }
 
-.site-header a { color: var(--text); text-decoration: none; }
-.site-header .home { font-weight: 600; }
-.site-header .nav:hover { text-decoration: underline; text-underline-offset: 3px; }
+.site-header a { text-decoration: none; }
+.site-header .home { font-weight: 700; }
+.site-header .nav { font-weight: 600; }
 
 .site-main {
   display: flex;
@@ -72,45 +95,22 @@ a:focus-visible {
   padding-bottom: 80px;
 }
 
-.site-footer {
-  margin-top: auto;
-  border-top: 1px solid var(--border);
-  padding: 24px 0 40px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  color: var(--muted);
-}
-
-.site-footer a { color: var(--muted); text-decoration: none; }
-.site-footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
-
 /* Shared pieces */
 .page-title {
   margin: 0;
   font-size: 36px;
   line-height: 1.2;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.01em;
 }
 
 .muted { color: var(--muted); }
 
-.link {
-  color: var(--text);
-  text-decoration: underline;
-  text-decoration-color: var(--muted);
-  text-underline-offset: 3px;
-}
-
-.link:hover { text-decoration-color: var(--text); }
-
-.mono {
-  font-family: var(--font-mono);
-  font-size: 14px;
+/* Dates and reading time. */
+.meta {
+  font-size: 15px;
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
 /* A row with a title on the left and a date on the right (home + articles list). */
@@ -119,12 +119,12 @@ a:focus-visible {
   justify-content: space-between;
   align-items: baseline;
   gap: 16px;
-  color: var(--text);
   text-decoration: none;
 }
 
-.row:hover { text-decoration: underline; text-underline-offset: 3px; }
-.row .mono { white-space: nowrap; }
+.row:hover { color: var(--text); }
+.row:hover > span:first-child { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.row .meta { white-space: nowrap; }
 
 @media (max-width: 640px) {
   .page { padding: 0 20px; }

@@ -1,12 +1,12 @@
 import { getImage } from 'astro:assets';
-import avatar from '../assets/image.jpg';
+import portrait from '../assets/portrait-bg.jpg';
 import { profile, profileLinks } from '../data/profile';
 
-/** Full URL of a square crop of the avatar, used for link previews and structured data. */
+/** Full URL of a square crop of the portrait (with its paper background), used for link previews and structured data. */
 export async function avatarImageUrl(site: URL): Promise<string> {
   // Keep the top of the image so the head stays in frame.
   const image = await getImage({
-    src: avatar,
+    src: portrait,
     width: 600,
     height: 600,
     fit: 'cover',

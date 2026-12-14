@@ -1,7 +1,8 @@
 ---
-import { Image } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import avatar from '../assets/image.jpg';
+import portraitLight from '../assets/portrait-light.png';
+import portraitDark from '../assets/portrait-dark.png';
 import { profile, introLinks } from '../data/profile';
 import { getArticles, formatDate } from '../lib/articles';
 import { person } from '../lib/seo';
@@ -15,19 +16,36 @@ const jsonLd = {
     { '@type': 'ProfilePage', url: site.href, mainEntity: await person(site) },
   ],
 };
+
+// The portrait is drawn on the page: one version for the light page, one with a light outline for the dark page.
+const portrait = { width: 123, densities: [1, 2, 3], format: 'webp' } as const;
+const light = await getImage({ src: portraitLight, ...portrait });
+const dark = await getImage({ src: portraitDark, ...portrait });
 ---
 
 <Base title={`${profile.name} — ${profile.title}`} description={`${profile.title}. ${profile.tagline}`} jsonLd={jsonLd}>
   <div class="home">
     <section class="intro">
-      <Image src={avatar} alt={profile.name} width={192} class="avatar" loading="eager" />
+      <picture>
+        <source srcset={dark.srcSet.attribute} media="(prefers-color-scheme: dark)" type="image/webp" />
+        <img
+          class="avatar"
+          src={light.src}
+          srcset={light.srcSet.attribute}
+          width="123"
+          height="161"
+          alt={profile.name}
+          loading="eager"
+          decoding="async"
+        />
+      </picture>
       <div class="intro-text">
         <h1 class="page-title">{profile.name}</h1>
         <p class="muted">{profile.title}</p>
         <p>{profile.tagline}</p>
       </div>
       <nav class="intro-links" aria-label="Contact">
-        {introLinks.map((l) => <a class="link" href={l.href}>{l.label}</a>)}
+        {introLinks.map((l) => <a href={l.href}>{l.label}</a>)}
       </nav>
     </section>
 
@@ -40,12 +58,12 @@ const jsonLd = {
           {latest.map((a) => (
             <a class="row" href={`/articles/${a.id}/`}>
               <span>{a.data.title}</span>
-              <span class="mono">{formatDate(a.data.date)}</span>
+              <span class="meta">{formatDate(a.data.date)}</span>
             </a>
           ))}
         </div>
       )}
-      <a class="link all" href="/articles/">All articles →</a>
+      <a class="all" href="/articles/">All articles →</a>
     </section>
   </div>
 </Base>
@@ -53,24 +71,21 @@ const jsonLd = {
 <style>
   .home { display: flex; flex-direction: column; gap: 72px; }
   .intro { display: flex; flex-direction: column; gap: 24px; }
-  .avatar {
-    display: block;
-    width: 96px;
-    height: 96px;
-    border-radius: 50%;
-    object-fit: cover;
-    object-position: center 25%;
-    background: var(--surface);
-  }
+  /* Multiply lets the grid paper show through the light parts, so it reads as drawn on the page. */
+  .avatar { display: block; width: 123px; height: auto; mix-blend-mode: multiply; }
   .intro-text { display: flex; flex-direction: column; gap: 8px; }
   .intro-text p { margin: 0; }
   .intro-links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 
   .latest { display: flex; flex-direction: column; gap: 12px; }
-  .latest h2 { margin: 0; font-size: 22px; line-height: 1.3; font-weight: 600; }
+  .latest h2 { margin: 0; font-size: 22px; line-height: 1.3; font-weight: 700; }
   .latest p { margin: 0; }
   .latest .row { padding: 10px 0; }
   .all { align-self: flex-start; }
+
+  @media (prefers-color-scheme: dark) {
+    .avatar { mix-blend-mode: normal; }
+  }
 
   @media (max-width: 640px) {
     .home { gap: 56px; }

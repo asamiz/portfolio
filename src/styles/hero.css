@@ -1,0 +1,45 @@
+/* Homepage: one full-screen anime poster. Lettering font: src/fonts/blade.py */
+@font-face{font-family:Blade;src:url(../fonts/blade.woff2) format('woff2')}
+@font-face{font-family:BladeInk;src:url(../fonts/blade-ink.woff2) format('woff2')}
+@font-face{font-family:BladeFacet;src:url(../fonts/blade-facet.woff2) format('woff2')}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#140a1f;color:#fff;font-family:Blade,Impact,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#art{position:fixed;inset:0;width:100%;height:100%;display:block}
+section{position:fixed;inset:0;visibility:hidden;--ink:#140a1f}
+section.on{visibility:visible}
+h1,h2,nav{margin:0;font-weight:400}
+/* Lettering: a thick ink outline and a hard drop block, sitting behind the colour. */
+.w{position:absolute;white-space:nowrap;line-height:1;letter-spacing:0}
+.w i,.w i::before,.w i::after{transition:color .3s .22s}
+.w i{font-style:normal;display:inline-block;position:relative;color:var(--fill);transform-origin:50% 100%}
+.w i::before,.w i::after{content:attr(data-c);position:absolute;left:0;top:0;z-index:-1;font-family:BladeInk}
+.w i::before{color:var(--ink)}
+.w i::after{z-index:-2;color:var(--drop);transform:translate(.055em,.075em)}
+i u::before{content:attr(data-c)}
+i u{position:absolute;left:0;top:0;text-decoration:none;font-family:BladeFacet;color:var(--facet);transition:color .3s .22s}
+.w b{font-weight:400;display:inline-block;z-index:0;position:relative}
+.on .w b{animation:slam .62s calc(var(--n)*.032s + var(--t,.12s)) both cubic-bezier(.16,1,.3,1)}
+@keyframes slam{0%{transform:translate(38vw,-6dvh) scale(1.7) rotate(4deg);opacity:0}25%{opacity:1}100%{transform:none;opacity:1}}
+
+/* Links are manga panels: ink and screentone, colour when touched */
+nav{position:absolute;left:-9vw;right:-9vw;bottom:-9dvh;height:37dvh;transform:skewY(-3deg);--k:6vw}
+nav a{position:absolute;text-decoration:none;outline:0;-webkit-tap-highlight-color:transparent;transition:transform .28s cubic-bezier(.16,1,.3,1)}
+.on nav a{animation:drop .6s calc(.45s + var(--i)*.08s) both cubic-bezier(.16,1,.3,1)}
+@keyframes drop{from{transform:translateY(115%)}}
+.cell,.cell span{position:absolute;inset:0;clip-path:polygon(var(--k) 0,100% 0,calc(100% - var(--k)) 100%,0 100%)}
+.cell{background:var(--ink)}.cell>span{inset:5px 8px;background:#fff}.cell>span>span{inset:5px 8px;background:var(--ink)}
+.cell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--fx) var(--fy);transform:skewY(3deg) scale(1.16);transition:transform .45s cubic-bezier(.16,1,.3,1),opacity .16s}
+.cell img+img{opacity:0}
+nav .t{position:absolute;left:var(--l);bottom:var(--b);white-space:nowrap;line-height:1;color:var(--fill);transform:rotate(-3deg) skewX(-7deg);transform-origin:0 100%;transition:transform .28s cubic-bezier(.16,1,.3,1);z-index:2}
+nav .t i{font-style:normal;display:inline-block;position:relative;z-index:0;transition:color .3s .22s}
+nav .t i::before{content:attr(data-c);position:absolute;left:0;top:0;z-index:-1;font-family:BladeInk;color:var(--ink)}
+nav a:focus-visible,nav a:active{transform:translateY(-7%);z-index:3}nav a:focus-visible img+img,nav a:active img+img{opacity:1}nav a:focus-visible .t,nav a:active .t{transform:rotate(-3deg) skewX(-7deg) scale(1.16)}nav a:focus-visible .cell>span{background:var(--drop)}
+@media(hover:hover){nav a:hover{transform:translateY(-7%);z-index:3}nav a:hover img{transform:skewY(3deg) scale(1.27)}nav a:hover img+img{opacity:1}nav a:hover .t{transform:rotate(-3deg) skewX(-7deg) scale(1.16)}}
+@media(max-aspect-ratio:1/1){nav .cell img{object-position:var(--fx) var(--my)}nav{height:37dvh;bottom:-3dvh;--k:9vw;background:var(--ink)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Browsers without WebGL 2 get the same drawing as a still picture */
+.still{display:none}
+.flat{background:#ffd400}.flat #art{display:none}
+.flat .still{display:block;position:fixed;right:0;top:-8dvh;height:106dvh;width:auto}
+@media(max-aspect-ratio:1/1){.flat .still{right:-24dvh;top:-4dvh;height:74dvh}}

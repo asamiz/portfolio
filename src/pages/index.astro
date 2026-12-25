@@ -1,10 +1,13 @@
 ---
-import { getImage } from 'astro:assets';
-import Base from '../layouts/Base.astro';
-import portraitLight from '../assets/portrait-light.png';
-import portraitDark from '../assets/portrait-dark.png';
+import type { ImageMetadata } from 'astro';
+import Head from '../layouts/Head.astro';
+import art from '../assets/hero/art.webp';
+import msk from '../assets/hero/mask.webp';
+import mv1 from '../assets/hero/mv1.png';
+import mv2 from '../assets/hero/mv2.png';
 import { profile, introLinks } from '../data/profile';
 import { person } from '../lib/seo';
+import '../styles/hero.css';
 
 const site = Astro.site!;
 const jsonLd = {
@@ -15,47 +18,59 @@ const jsonLd = {
   ],
 };
 
-// The portrait is drawn on the page: one version for the light page, one with a light outline for the dark page.
-const portrait = { width: 123, densities: [1, 2, 3], format: 'webp' } as const;
-const light = await getImage({ src: portraitLight, ...portrait });
-const dark = await getImage({ src: portraitDark, ...portrait });
+const panels = import.meta.glob<{ default: ImageMetadata }>('../assets/hero/*.webp', { eager: true });
+const panel = (name: string) => panels[`../assets/hero/${name}.webp`].default.src;
+// Which part of each close-up stays in view: wide screens, then phones.
+const focus: Record<string, [string, string]> = {
+  email: ['22%', '22%'],
+  linkedin: ['18%', '18%'],
+  github: ['28%', '36%'],
+  cv: ['22%', '30%'],
+};
+
+// art: the character. msk: skin, jacket and hair areas. mv1, mv2: which parts move, and the outline around him.
+const maps = JSON.stringify({ art: art.src, msk: msk.src, mv1: mv1.src, mv2: mv2.src });
+const lines = profile.name.toUpperCase().split(' ');
 ---
 
-<Base title={`${profile.name} — ${profile.title}`} description={`${profile.title}. ${profile.tagline}`} jsonLd={jsonLd}>
-  <section class="intro">
-    <picture>
-      <source srcset={dark.srcSet.attribute} media="(prefers-color-scheme: dark)" type="image/webp" />
-      <img
-        class="avatar"
-        src={light.src}
-        srcset={light.srcSet.attribute}
-        width="123"
-        height="161"
-        alt={profile.name}
-        loading="eager"
-        decoding="async"
-      />
-    </picture>
-    <div class="intro-text">
-      <h1 class="page-title">{profile.name}</h1>
-      <p class="muted">{profile.title}</p>
-      <p>{profile.tagline}</p>
-    </div>
-    <nav class="intro-links" aria-label="Contact">
-      {introLinks.map((l) => <a href={l.href}>{l.label}</a>)}
-    </nav>
-  </section>
-</Base>
-
-<style>
-  .intro { display: flex; flex-direction: column; gap: 24px; }
-  /* Multiply lets the grid paper show through the light parts, so it reads as drawn on the page. */
-  .avatar { display: block; width: 123px; height: auto; mix-blend-mode: multiply; }
-  .intro-text { display: flex; flex-direction: column; gap: 8px; }
-  .intro-text p { margin: 0; }
-  .intro-links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
-
-  @media (prefers-color-scheme: dark) {
-    .avatar { mix-blend-mode: normal; }
-  }
-</style>
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head
+      title={`${profile.name} — ${profile.title}`}
+      description={`${profile.title}. ${profile.tagline}`}
+      jsonLd={jsonLd}
+    />
+    <meta name="theme-color" content="#ffd400" />
+    <link rel="preload" href={art.src} as="image" />
+    <noscript><style is:inline>section { visibility: visible !important; padding: 24px; font: 700 28px/1.6 Impact, sans-serif } nav { position: static !important; height: auto !important; transform: none !important; background: none !important } nav a { position: static !important; display: block } .cell { display: none } .w, nav .t { position: static !important; color: #fff !important }</style></noscript>
+  </head>
+  <body>
+    <canvas id="art" data-maps={maps} aria-hidden="true"></canvas>
+    <img class="still" src={art.src} alt="" loading="lazy" />
+    <section class="on">
+      <h1 aria-label={profile.name}>
+        {lines.map((line, i) => (
+          <span class="w" aria-hidden="true" style={`--t:${0.1 + i * 0.16}s`}>{[...line].map((c, n) => <b style={`--n:${n}`}><i data-c={c}>{c}<u data-c={c}></u></i></b>)}</span>
+        ))}
+      </h1>
+      <nav aria-label="Links">
+        {introLinks.map((l, i) => (
+          <a
+            href={l.href}
+            aria-label={l.label}
+            style={`--i:${i};--fx:50%;--fy:${focus[l.panel][0]};--my:${focus[l.panel][1]}`}
+            {...(l.href.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noopener' })}
+          >
+            <span class="cell"><span><span>
+              <img src={panel(`${l.panel}-ink`)} alt="" draggable="false" />
+              <img src={panel(l.panel)} alt="" draggable="false" fetchpriority="low" />
+            </span></span></span>
+            <span class="t" aria-hidden="true">{[...l.word].map((c) => <i data-c={c}>{c}<u data-c={c}></u></i>)}</span>
+          </a>
+        ))}
+      </nav>
+    </section>
+    <script src="../scripts/hero.js"></script>
+  </body>
+</html>

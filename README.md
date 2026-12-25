@@ -1,6 +1,6 @@
 # ahmedsami.me
 
-Personal site built with [Astro](https://astro.build): one homepage with a short intro and contact links.
+Personal site built with [Astro](https://astro.build): one homepage, drawn as an anime poster, with contact links.
 
 ## Run locally
 
@@ -19,12 +19,14 @@ npm run build    # outputs the static site to dist/
 ## Where things live
 
 - `src/data/profile.ts` — homepage content: name, title, tagline, contact links
-- `src/styles/global.css` — light and dark colors, font (Shantell Sans) and shared styles, in the look of Trust me bro
-- `public/cv.pdf` — the CV behind the "Download CV" link
-- `src/pages/index.astro` — homepage
-- `src/assets/portrait-light.png`, `src/assets/portrait-dark.png` — the homepage portrait for light and dark mode (the dark one has a light outline)
-- `src/assets/portrait-bg.jpg` — the portrait with its paper background, used for link previews
-- `public/favicon.ico`, `public/icon-192.png`, `public/apple-touch-icon.png` — icons cropped from the portrait; remake them if you change the portrait
-- `src/layouts/Base.astro` — shared `<head>` and page wrapper, including SEO and link-preview tags
+- `public/cv.pdf` — the CV behind the CV link
+- `src/pages/index.astro` — homepage: one full-screen anime poster with four manga panels as links
+- `src/styles/hero.css`, `src/scripts/hero.js`, `src/scripts/hero.frag` — its styles, layout and motion, and the shader that draws the character
+- `src/assets/hero/` — the character, his colour and movement maps, and the panel pictures (`-ink` is the black and white one)
+- `src/fonts/` — the site's own lettering font; `blade.py` draws every letter and builds the three font files
+- `src/assets/avatar.jpg` — the avatar, used for link previews
+- `public/favicon.ico`, `public/icon-192.png`, `public/apple-touch-icon.png` — icons made from the avatar; remake them if you change it
+- `src/layouts/Head.astro` — shared SEO and link-preview tags; `src/layouts/Base.astro` — page wrapper for the 404 page
+- `src/styles/global.css` — styles of the 404 page
 - `src/lib/seo.ts` — structured data (schema.org) for search engines
 - `public/robots.txt` — tells search engines they can crawl the site and where the sitemap is

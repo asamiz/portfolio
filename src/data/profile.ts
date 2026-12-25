@@ -13,10 +13,11 @@ const github = 'https://github.com/asamiz';
 // Your profiles on other sites. Search engines use these to link them to this site.
 export const profileLinks = [linkedin, github];
 
-// Links under the intro on the homepage. To update the CV, replace public/cv.pdf.
+// Links on the homepage, each shown as a manga panel. `word` is the lettering on the panel (letters must exist in
+// src/fonts/blade.py) and `panel` is the picture in src/assets/hero. To update the CV, replace public/cv.pdf.
 export const introLinks = [
-  { label: 'Email', href: email },
-  { label: 'LinkedIn', href: linkedin },
-  { label: 'GitHub', href: github },
-  { label: 'Download CV', href: '/cv.pdf' },
+  { label: 'Email', word: 'EMAIL', panel: 'email', href: email },
+  { label: 'LinkedIn', word: 'LINKEDIN', panel: 'linkedin', href: linkedin },
+  { label: 'GitHub', word: 'GITHUB', panel: 'github', href: github },
+  { label: 'CV', word: 'CV', panel: 'cv', href: '/cv.pdf' },
 ];

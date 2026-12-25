@@ -29,7 +29,8 @@ function layout(){W=innerWidth;H=innerHeight;const w=wide();
 function dress(){const L=LOOKS[look];for(const s of [...S,document.body]){s.style.setProperty('--fill',L.fill);s.style.setProperty('--drop',L.drop);s.style.setProperty('--facet',L.facet)}}
 /* The drawing */
 const cv=$('#art'),g=cv.getContext('webgl2',{antialias:false});let scale=1;
-function size(){if(!g)return;const k=Math.min(devicePixelRatio||1,innerWidth<700?2.5:2)*scale;cv.width=W*k;cv.height=H*k;g.viewport(0,0,cv.width,cv.height)}
+function size(){if(!g)return;const k=Math.min(devicePixelRatio||1,innerWidth<700?2.5:2)*scale;cv.width=W*k;cv.height=H*k;g.viewport(0,0,cv.width,cv.height);
+  if(wide())g.disable(g.SCISSOR_TEST);else{g.enable(g.SCISSOR_TEST);const b=Math.floor(cv.height*.29);g.scissor(0,b,cv.width,cv.height-b)}} // phones: skip what the panels cover
 const load=n=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=n});
 async function start(){
   const mk=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(o));return o},P=g.createProgram();
@@ -39,26 +40,41 @@ async function start(){
   const im=await Promise.all(Object.values(MAPS).map(load));Object.keys(MAPS).forEach((n,i)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,g.createTexture());const al=n==='art',F=al?g.RGBA:g.RGB;g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,al);g.texImage2D(g.TEXTURE_2D,0,F,F,g.UNSIGNED_BYTE,im[i]);const an=g.getExtension('EXT_texture_filter_anisotropic');if(an&&al)g.texParameterf(g.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,4);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);for(const q of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,q,g.CLAMP_TO_EDGE);g.uniform1i(g.getUniformLocation(P,n),i)});
 }
 // where he stands in each scene: x, y, size, facing
-function camera(){const w=wide(),A=W/H,t=calm?9:(performance.now()-enterAt)/1000,z=1+.02*(1-Math.cos(Math.max(0,t-.4)*.32))+.10*Math.exp(-t*4.6);
+function camera(){const w=wide(),A=W/H,t=calm?9:(performance.now()-enterAt)/1000,z=1+.02*(1-Math.cos(Math.max(0,t-.4)*.32))+.10*Math.exp(-t*4.6)+(w?0:.045*Math.exp(-(performance.now()-fadeAt)/190)*(fadeAt>0));
   const R=(k,y=0)=>[A*.5+.02-.5*k*z,y,k*z];
   const v=w?R(1.06,.062):[.03,.146,.74*z];
-  if(!calm){v[0]+=.34*Math.exp(-t*5.2)-look2[0]*.010;v[1]+=look2[1]*.006}return v}
+  if(!calm){v[0]+=.34*Math.exp(-t*(w?5.2:4.2))-look2[0]*(w?.010:.016);v[1]+=look2[1]*(w?.006:.008)}return v}
 // depth: he and the lettering answer the pointer by different amounts
 const aim=[0,0],look2=[0,0];addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){aim[0]=e.clientX/W*2-1;aim[1]=e.clientY/H*2-1}});
+// phones have no pointer: a slow drift gives the depth, and a finger takes over while it touches
+let finger=false;const touch=e=>{const p=e.touches[0];finger=!!p;if(p){aim[0]=p.clientX/W*2-1;aim[1]=p.clientY/H*2-1}};
+for(const n of['touchstart','touchmove','touchend','touchcancel'])addEventListener(n,touch,{passive:true});
 let clock=0,fadeAt=-1e9;
 const flat=i=>LOOKS[i].c.flatMap(rgb),PAL=LOOKS.map((_,i)=>new Float32Array(flat(i))),nat=i=>LOOKS[i].nat||0,ease=x=>x*x*(3-2*x),cutEase=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;let was=0;
-function swapLook(now,soft){was=look;look=(look+1)%4;fadeAt=soft?now:-1e9;dress()}
-function draw(now){const T=clock,k=camera(),t=cutEase(Math.min(1,Math.max(0,(now-fadeAt)/760))),n=(look+2)%4,o=(was+2)%4;
+const uncut=w=>w<.5?Math.cbrt(w/4):1-Math.cbrt(2*(1-w))/2,CUT=760; // when the blade reaches a given place
+// each letter changes colour at the moment the blade passes over it
+function timeLetters(){const A=W/H;for(const i of $$('.w i,.t i')){const r=i.getBoundingClientRect(),x=(r.x+r.width/2-W/2)/H,y=(H/2-r.y-r.height/2)/H;i.style.setProperty('--d',Math.round(CUT*uncut(Math.min(1,Math.max(0,(x+y*.42+.5*A+.32)/(A+.64)))))+'ms')}}
+function swapLook(now,soft){timeLetters();was=look;look=(look+1)%4;fadeAt=soft?now:-1e9;dress()}
+function draw(now){const T=clock,k=camera(),t=cutEase(Math.min(1,Math.max(0,(now-fadeAt)/CUT))),n=(look+2)%4,o=(was+2)%4;
   g.uniform2f(FX.res,cv.width,cv.height);g.uniform1f(FX.time,T%600);g.uniform1f(FX.hit,calm?9:(now-enterAt)/1000);g.uniform4f(FX.cam,k[0],k[1],k[2],0);g.uniform1f(FX.wipe,t);
   g.uniform4f(FX.nats,nat(look),nat(was),nat(n),nat(o));g.uniform3fv(FX.cN,PAL[look]);g.uniform3fv(FX.cO,PAL[was]);g.uniform3fv(FX.dN,PAL[n]);g.uniform3fv(FX.dO,PAL[o]);g.drawArrays(g.TRIANGLES,0,3);
+  // the blade itself runs above everything, on the same line as the colour change
+  const on=t>0&&t<1&&!calm;blade.style.visibility=on?'visible':'hidden';if(on)blade.style.transform=`translate(${W/2+(-.5*W/H-.32+t*(W/H+.64))*H}px,${H/2}px) rotate(-22.8deg) scaleX(${Math.sin(t*Math.PI)})`;
   if(!calm)S[cur].style.transform=`translate3d(${look2[0]*7}px,${look2[1]*4}px,0)`}
+// phones: one panel at a time comes to colour, since there is no mouse to wake them
+const blade=$('#blade'),links=$$('nav a');let lit=-1;
+function wake(now){const t=(now-enterAt-1500)/1500,i=wide()||t<0||t%1>.86?-1:Math.floor(t)%4;if(i!==lit){lit=i;links.forEach((a,k)=>a.classList.toggle('lit',k===i))}}
 let last=0,sum=0,cnt=0,swap=0,step=1/60;
 function loop(now){const dt=last?now-last:16.7;last=now;
   step+=(Math.min(dt,50)/1000-step)*.25;clock+=step;for(const i of[0,1])look2[i]+=(aim[i]-look2[i])*(1-Math.exp(-step*5)); // evens out small timing hiccups
-  if(dt<250&&!busy){sum+=dt;if(++cnt===45){if(sum/45>24&&scale>.8){scale*=.9;size()}sum=cnt=0}}
+  if(dt<250&&!busy){sum+=dt;if(++cnt===45){if(sum/45>(wide()?24:19)&&scale>(wide()?.8:.7)){scale*=.9;size()}sum=cnt=0}}
+  if(!wide()&&!finger){aim[0]=Math.sin(clock*.55);aim[1]=Math.cos(clock*.41)*.7}
+  wake(now);
   if(!busy&&now-swap>5200){swap=now;swapLook(now,true)}
   draw(now);requestAnimationFrame(loop)}
 dress();S[0].classList.remove('on');
 const showStill=()=>document.body.classList.add('flat');
 Promise.all([document.fonts.load('100px Blade','AHMED'),document.fonts.load('100px BladeInk','AHMED'),document.fonts.load('100px BladeFacet','AHMED')]).catch(()=>{}).then(async()=>{layout();let ok=!!g;if(g)try{await start()}catch(e){console.error(e);ok=false}if(!ok)showStill();enterAt=swap=performance.now();S[0].classList.add('on');if(ok)calm?draw(enterAt):requestAnimationFrame(loop)});
-let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{layout();if(calm&&g)draw(performance.now())},90)});
+// touch anywhere outside the links to cut to the next colours
+addEventListener('click',e=>{const n=performance.now();if(calm||wide()||e.target.closest('a')||n-fadeAt<CUT)return;swap=n;swapLook(n,true)});
+let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{layout();if(g)draw(performance.now())},90)});

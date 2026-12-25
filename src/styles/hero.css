@@ -11,13 +11,13 @@ section.on{visibility:visible}
 h1,h2,nav{margin:0;font-weight:400}
 /* Lettering: a thick ink outline and a hard drop block, sitting behind the colour. */
 .w{position:absolute;white-space:nowrap;line-height:1;letter-spacing:0}
-.w i,.w i::before,.w i::after{transition:color .3s .22s}
+.w i,.w i::before,.w i::after{transition:color .05s var(--d,.3s)}
 .w i{font-style:normal;display:inline-block;position:relative;color:var(--fill);transform-origin:50% 100%}
 .w i::before,.w i::after{content:attr(data-c);position:absolute;left:0;top:0;z-index:-1;font-family:BladeInk}
 .w i::before{color:var(--ink)}
 .w i::after{z-index:-2;color:var(--drop);transform:translate(.055em,.075em)}
 i u::before{content:attr(data-c)}
-i u{position:absolute;left:0;top:0;text-decoration:none;font-family:BladeFacet;color:var(--facet);transition:color .3s .22s}
+i u{position:absolute;left:0;top:0;text-decoration:none;font-family:BladeFacet;color:var(--facet);transition:color .05s var(--d,.3s)}
 .w b{font-weight:400;display:inline-block;z-index:0;position:relative}
 .on .w b{animation:slam .62s calc(var(--n)*.032s + var(--t,.12s)) both cubic-bezier(.16,1,.3,1)}
 @keyframes slam{0%{transform:translate(38vw,-6dvh) scale(1.7) rotate(4deg);opacity:0}25%{opacity:1}100%{transform:none;opacity:1}}
@@ -32,11 +32,20 @@ nav a{position:absolute;text-decoration:none;outline:0;-webkit-tap-highlight-col
 .cell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--fx) var(--fy);transform:skewY(3deg) scale(1.16);transition:transform .45s cubic-bezier(.16,1,.3,1),opacity .16s}
 .cell img+img{opacity:0}
 nav .t{position:absolute;left:var(--l);bottom:var(--b);white-space:nowrap;line-height:1;color:var(--fill);transform:rotate(-3deg) skewX(-7deg);transform-origin:0 100%;transition:transform .28s cubic-bezier(.16,1,.3,1);z-index:2}
-nav .t i{font-style:normal;display:inline-block;position:relative;z-index:0;transition:color .3s .22s}
+nav .t i{font-style:normal;display:inline-block;position:relative;z-index:0;transition:color .05s var(--d,.3s)}
 nav .t i::before{content:attr(data-c);position:absolute;left:0;top:0;z-index:-1;font-family:BladeInk;color:var(--ink)}
 nav a:focus-visible,nav a:active{transform:translateY(-7%);z-index:3}nav a:focus-visible img+img,nav a:active img+img{opacity:1}nav a:focus-visible .t,nav a:active .t{transform:rotate(-3deg) skewX(-7deg) scale(1.16)}nav a:focus-visible .cell>span{background:var(--drop)}
 @media(hover:hover){nav a:hover{transform:translateY(-7%);z-index:3}nav a:hover img{transform:skewY(3deg) scale(1.27)}nav a:hover img+img{opacity:1}nav a:hover .t{transform:rotate(-3deg) skewX(-7deg) scale(1.16)}}
 @media(max-aspect-ratio:1/1){nav .cell img{object-position:var(--fx) var(--my)}nav{height:37dvh;bottom:-3dvh;--k:9vw;background:var(--ink)}}
+#blade{position:fixed;left:-1.6dvh;top:-80dvh;width:3.2dvh;height:160dvh;background:#fff;border:solid #140a1f;border-width:0 1.3dvh;box-sizing:content-box;margin-left:-1.3dvh;visibility:hidden;pointer-events:none;z-index:9;will-change:transform}
+/* Phones: colour slices across a panel when its turn comes or when it is pressed */
+@media(max-aspect-ratio:1/1){
+nav .cell img+img{opacity:1;clip-path:polygon(-40% 0,-40% 0,-70% 100%,-70% 100%);transition:clip-path .34s cubic-bezier(.3,.9,.3,1),transform .9s cubic-bezier(.16,1,.3,1)}
+nav a.lit,nav a:active{z-index:3;transform:scale(1.05)}
+nav a.lit img+img,nav a:active img+img{clip-path:polygon(-40% 0,140% 0,110% 100%,-70% 100%)}
+nav a.lit img{transform:skewY(3deg) scale(1.26)}
+nav a.lit .t,nav a:active .t{transform:rotate(-3deg) skewX(-7deg) scale(1.1)}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* Browsers without WebGL 2 get the same drawing as a still picture */
 .still{display:none}

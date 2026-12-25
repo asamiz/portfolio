@@ -40,10 +40,10 @@ void main(){
   vec2 uv=(p-cam.xy)/cam.z;uv=vec2(uv.x+.5,.5-uv.y);
   vec3 o;
   {
-    float g=dots(px,17.*un,clamp(.95-(p.y+.55)*.95,0.,1.));o=mix(c[0],c[1],g);
-    vec2 s=p-cam.xy-vec2(-.02,.18)*cam.z;o=mix(o,vec3(1.),rays(s,.42,170.,1.));o=mix(o,c[7],rays(s,.62,120.,9.));
+    bool phone=W<1.;vec2 slide=phone?vec2(-.012,.02)*time*res.y:vec2(0.); // phones: the dots drift, the lines start near the head
+    float g=dots(px-slide,17.*un,clamp(.95-(p.y+.55)*.95,0.,1.));o=mix(c[0],c[1],g);
+    vec2 s=p-cam.xy-vec2(-.02,.18)*cam.z;if(phone){s*=1.75;o=mix(o,vec3(1.),rays(s,.36,84.,1.));o=mix(o,c[7],rays(s,.40,64.,9.));}else{o=mix(o,vec3(1.),rays(s,.42,170.,1.));o=mix(o,c[7],rays(s,.62,120.,9.));}
     o=paint(uv,c,natC,o,9.*un,px);
   }
-  if(wipe>0.&&wipe<1.){float b=abs(sd),e=1.5/res.y,th=.016*sin(wipe*3.1416);o=mix(o,vec3(.08,.04,.12),smoothstep(th*1.9+e,th*1.9-e,b));o=mix(o,vec3(1.),smoothstep(th+e,th-e,b));}
   outC=vec4(o,1.);
 }

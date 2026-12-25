@@ -41,7 +41,7 @@ async function start(){
 }
 // Four shots, one per colour look: x, y, size, tilt. Every cut jumps to the next one, then the camera creeps in.
 function shot(i){const w=wide(),A=W/H/2;
-  return(w?[[A+.02-.53,.062,1.06,0],[A-.69,-.18,1.75,.05],[A-.525,-.005,1.25,-.055],[A-.31,-.293,2.3,.045]]
+  return(w?[[A+.02-.53,.062,1.06,0],[Math.max(A-.69,.29-.25*A),-.18,1.75,.05],[A-.525,-.005,1.25,-.055],[A-.31,-.293,2.3,.045]]
           :[[.03,.146,.74,0],[.035,.073,1.15,.05],[.055,.13,.87,-.055],[.077,.006,1.6,.045]])[i]}
 const HIT=130,LAND=420; // how long the impact frames hold; when he lands after rushing in
 let shake=[0,0];

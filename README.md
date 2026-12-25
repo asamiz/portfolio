@@ -25,7 +25,7 @@ npm run build    # outputs the static site to dist/
 - `src/assets/hero/` — the character, his colour and movement maps, and the panel pictures (`-ink` is the black and white one)
 - `src/fonts/` — the site's own lettering font; `blade.py` draws every letter and builds the three font files
 - `src/assets/avatar.jpg` — the avatar, used for link previews
-- `public/favicon.ico`, `public/icon-192.png`, `public/apple-touch-icon.png` — icons made from the avatar; remake them if you change it
+- `public/favicon.svg`, `public/favicon.ico`, `public/icon-192.png` — the tab icon: the letter A from the lettering font; `public/apple-touch-icon.png` — the avatar, for the iPhone home screen
 - `src/layouts/Head.astro` — shared SEO and link-preview tags; `src/layouts/Base.astro` — page wrapper for the 404 page
 - `src/styles/global.css` — styles of the 404 page
 - `src/lib/seo.ts` — structured data (schema.org) for search engines

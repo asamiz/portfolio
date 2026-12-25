@@ -4,10 +4,8 @@ import Base from '../layouts/Base.astro';
 import portraitLight from '../assets/portrait-light.png';
 import portraitDark from '../assets/portrait-dark.png';
 import { profile, introLinks } from '../data/profile';
-import { getArticles, formatDate } from '../lib/articles';
 import { person } from '../lib/seo';
 
-const latest = (await getArticles()).slice(0, 3);
 const site = Astro.site!;
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -24,52 +22,32 @@ const dark = await getImage({ src: portraitDark, ...portrait });
 ---
 
 <Base title={`${profile.name} — ${profile.title}`} description={`${profile.title}. ${profile.tagline}`} jsonLd={jsonLd}>
-  <div class="home">
-    <section class="intro">
-      <picture>
-        <source srcset={dark.srcSet.attribute} media="(prefers-color-scheme: dark)" type="image/webp" />
-        <img
-          class="avatar"
-          src={light.src}
-          srcset={light.srcSet.attribute}
-          width="123"
-          height="161"
-          alt={profile.name}
-          loading="eager"
-          decoding="async"
-        />
-      </picture>
-      <div class="intro-text">
-        <h1 class="page-title">{profile.name}</h1>
-        <p class="muted">{profile.title}</p>
-        <p>{profile.tagline}</p>
-      </div>
-      <nav class="intro-links" aria-label="Contact">
-        {introLinks.map((l) => <a href={l.href}>{l.label}</a>)}
-      </nav>
-    </section>
-
-    <section class="latest">
-      <h2>Latest articles</h2>
-      {latest.length === 0 ? (
-        <p class="muted">The first article is on its way.</p>
-      ) : (
-        <div>
-          {latest.map((a) => (
-            <a class="row" href={`/articles/${a.id}/`}>
-              <span>{a.data.title}</span>
-              <span class="meta">{formatDate(a.data.date)}</span>
-            </a>
-          ))}
-        </div>
-      )}
-      <a class="all" href="/articles/">All articles →</a>
-    </section>
-  </div>
+  <section class="intro">
+    <picture>
+      <source srcset={dark.srcSet.attribute} media="(prefers-color-scheme: dark)" type="image/webp" />
+      <img
+        class="avatar"
+        src={light.src}
+        srcset={light.srcSet.attribute}
+        width="123"
+        height="161"
+        alt={profile.name}
+        loading="eager"
+        decoding="async"
+      />
+    </picture>
+    <div class="intro-text">
+      <h1 class="page-title">{profile.name}</h1>
+      <p class="muted">{profile.title}</p>
+      <p>{profile.tagline}</p>
+    </div>
+    <nav class="intro-links" aria-label="Contact">
+      {introLinks.map((l) => <a href={l.href}>{l.label}</a>)}
+    </nav>
+  </section>
 </Base>
 
 <style>
-  .home { display: flex; flex-direction: column; gap: 72px; }
   .intro { display: flex; flex-direction: column; gap: 24px; }
   /* Multiply lets the grid paper show through the light parts, so it reads as drawn on the page. */
   .avatar { display: block; width: 123px; height: auto; mix-blend-mode: multiply; }
@@ -77,17 +55,7 @@ const dark = await getImage({ src: portraitDark, ...portrait });
   .intro-text p { margin: 0; }
   .intro-links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 
-  .latest { display: flex; flex-direction: column; gap: 12px; }
-  .latest h2 { margin: 0; font-size: 22px; line-height: 1.3; font-weight: 700; }
-  .latest p { margin: 0; }
-  .latest .row { padding: 10px 0; }
-  .all { align-self: flex-start; }
-
   @media (prefers-color-scheme: dark) {
     .avatar { mix-blend-mode: normal; }
-  }
-
-  @media (max-width: 640px) {
-    .home { gap: 56px; }
   }
 </style>

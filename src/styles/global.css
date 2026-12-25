@@ -5,11 +5,7 @@
   --text: #1f1e1c;
   --hover: #4a4945;
   --muted: #6b6a66;
-  --quote: #4a4945;
-  --line: #1f1e1c;
-  --surface: #f1f1ef;
   --font: 'Shantell Sans Variable', system-ui, sans-serif;
-  --font-mono: 'Geist Mono', ui-monospace, monospace;
   color-scheme: light;
 }
 
@@ -20,9 +16,6 @@
     --text: #ecebe7;
     --hover: #c9c8c4;
     --muted: #a3a29d;
-    --quote: #c9c8c4;
-    --line: #ecebe7;
-    --surface: #2b2a27;
     color-scheme: dark;
   }
 }
@@ -86,7 +79,6 @@ a:focus-visible {
 
 .site-header a { text-decoration: none; }
 .site-header .home { font-weight: 700; }
-.site-header .nav { font-weight: 600; }
 
 .site-main {
   display: flex;
@@ -105,26 +97,6 @@ a:focus-visible {
 }
 
 .muted { color: var(--muted); }
-
-/* Dates and reading time. */
-.meta {
-  font-size: 15px;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-/* A row with a title on the left and a date on the right (home + articles list). */
-.row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 16px;
-  text-decoration: none;
-}
-
-.row:hover { color: var(--text); }
-.row:hover > span:first-child { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.row .meta { white-space: nowrap; }
 
 @media (max-width: 640px) {
   .page { padding: 0 20px; }
